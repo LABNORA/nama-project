@@ -1,0 +1,44 @@
+{# مبدّل عملة: زرّان (أوضح من القائمة المنسدلة ويعمل بشكل موثوق على الجوال) #}
+{% macro currency_segment() %}
+  <div
+    class="inline-flex items-center gap-0.5 rounded-2xl border border-[var(--color-border)] bg-white/90 p-1 shadow-sm ring-1 ring-slate-900/5 backdrop-blur-sm"
+    role="group"
+    aria-label="اختيار العملة للعرض"
+  >
+    <form method="post" action="{{ url_for('main.set_currency') }}" class="m-0 inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="next" value="{{ request.full_path }}" />
+      <button
+        type="submit"
+        name="currency"
+        value="SAR"
+        class="flex min-h-[2.25rem] min-w-[4.5rem] items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-extrabold transition-all duration-200 {% if display_currency == 'SAR' %}bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-600/30{% else %}text-[var(--color-muted)] hover:bg-slate-50 hover:text-[var(--color-navy)]{% endif %}"
+        aria-pressed="{{ 'true' if display_currency == 'SAR' else 'false' }}"
+        aria-label="عرض المبالغ بالريال السعودي"
+      >
+        <span class="leading-none">ر.س</span>
+        <span class="text-[10px] font-bold opacity-90">SAR</span>
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('main.set_currency') }}" class="m-0 inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="next" value="{{ request.full_path }}" />
+      <button
+        type="submit"
+        name="currency"
+        value="USD"
+        class="flex min-h-[2.25rem] min-w-[4.5rem] items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-extrabold transition-all duration-200 {% if display_currency == 'USD' %}bg-gradient-to-br from-sky-600 to-indigo-700 text-white shadow-md shadow-indigo-600/30{% else %}text-[var(--color-muted)] hover:bg-slate-50 hover:text-[var(--color-navy)]{% endif %}"
+        aria-pressed="{{ 'true' if display_currency == 'USD' else 'false' }}"
+        aria-label="عرض المبالغ بالدولار الأمريكي"
+      >
+        <span class="leading-none">$</span>
+        <span class="text-[10px] font-bold opacity-90">USD</span>
+      </button>
+    </form>
+  </div>
+{% endmacro %}
+
+{# للتوافق مع أي قوالب قديمة #}
+{% macro currency_switch(select_class="", label_class="", show_label=True) %}
+  {{ currency_segment() }}
+{% endmacro %}

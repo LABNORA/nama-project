@@ -1,0 +1,51 @@
+{% extends "partials/layout.html" %}
+{% block body %}
+  <div class="mx-auto flex min-h-screen max-w-6xl items-center justify-center p-4">
+    <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="nama-card overflow-hidden">
+        <div class="nama-gradient p-6 text-white">
+          <div class="text-2xl font-extrabold">مرحباً بك في نماء</div>
+          <div class="mt-1 text-sm opacity-90">إدارة التسعير والتحصيل والدخل والمصاريف بشكل ذكي وآمن.</div>
+        </div>
+        <div class="p-6 text-sm text-[var(--color-muted)]">
+          <div class="font-bold text-[var(--color-navy)]">نصائح أمان</div>
+          <ul class="mt-2 list-inside list-disc space-y-1">
+            <li>لا تستخدم كلمة مرور مكررة.</li>
+            <li>الطلبات محمية بـ CSRF + رؤوس أمان.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="nama-card p-6">
+        <div class="flex items-center gap-3">
+          <img src="{{ url_for('static', filename='images/logo/LOGO.jpeg') }}" class="h-12 w-12 rounded-2xl border border-[var(--color-border)]" alt="NAMA" />
+          <div>
+            <div class="text-xl font-extrabold">تسجيل الدخول</div>
+            <div class="text-xs text-[var(--color-muted)]">تابع لوحة القيادة والتقارير</div>
+          </div>
+        </div>
+
+        {% include "partials/flash_alerts.html" %}
+
+        <form method="post" action="{{ url_for('auth.login_post') }}" class="mt-6 space-y-4">
+          {{ form.csrf_token }}
+          <div>
+            <label class="mb-1 block text-sm font-bold">البريد الإلكتروني</label>
+            {{ form.email(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--color-emerald)]") }}
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-bold">كلمة المرور</label>
+            {{ form.password(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--color-emerald)]") }}
+          </div>
+
+          <button class="w-full nama-btn nama-gradient text-white">دخول</button>
+        </form>
+
+        <div class="mt-4 text-center text-sm text-[var(--color-muted)]">
+          لا تملك حساباً؟ <a class="font-bold text-[var(--color-emerald)]" href="{{ url_for('auth.register') }}">إنشاء حساب</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

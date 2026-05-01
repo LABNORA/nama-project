@@ -1,0 +1,61 @@
+{% extends "partials/app_shell.html" %}
+{% block content %}
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div>
+        <div class="text-2xl font-extrabold">العملاء</div>
+        <div class="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--color-muted)]">
+          ملف لكل عميل: الاسم، واتساب، نوع الخدمة، المدة، مبلغ التسعير، المدفوع، والمتبقي — مرتبط بقاعدة البيانات ويمكن ربط العمليات في صفحة الفواتير.
+        </div>
+      </div>
+      <a href="{{ url_for('customers.add_customer') }}" class="nama-btn nama-gradient whitespace-nowrap text-center text-white">إضافة عميل</a>
+    </div>
+
+    {% if customers %}
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 nama-stagger">
+        {% for c in customers %}
+          <div class="nama-card nama-card-glass flex flex-col gap-3 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <a href="{{ url_for('customers.customer_detail', cid=c.id) }}" class="text-lg font-extrabold text-[var(--color-navy)] hover:underline">{{ c.full_name }}</a>
+              {% if c.phone %}
+                <a
+                  href="{{ c | customer_whatsapp_url }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#25D366] px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#20bd5a]"
+                >
+                  واتساب
+                </a>
+              {% endif %}
+            </div>
+            <div class="text-xs text-[var(--color-muted)]">
+              {% if c.service_type %}الخدمة: {{ c.service_type }}{% else %}—{% endif %}
+              {% if c.duration_note %} · المدة: {{ c.duration_note }}{% endif %}
+            </div>
+            <div class="grid grid-cols-3 gap-2 border-t border-[var(--color-border)] pt-3 text-[11px]">
+              <div>
+                <div class="text-[var(--color-muted)]">التسعير</div>
+                <div class="font-bold">{{ c.ai_quoted_sar | nama_money(display_currency) }}</div>
+              </div>
+              <div>
+                <div class="text-[var(--color-muted)]">المدفوع</div>
+                <div class="font-bold">{{ c.amount_paid_sar | nama_money(display_currency) }}</div>
+              </div>
+              <div>
+                <div class="text-[var(--color-muted)]">المتبقي</div>
+                <div class="font-bold {% if c.balance_sar > 0 %}text-[var(--color-warning)]{% else %}text-emerald-700{% endif %}">
+                  {{ c.balance_sar | nama_money(display_currency) }}
+                </div>
+              </div>
+            </div>
+            <a href="{{ url_for('customers.customer_detail', cid=c.id) }}" class="text-xs font-bold text-[var(--color-emerald)] hover:underline">تفاصيل الملف ←</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="nama-card nama-card-glass p-8 text-center text-sm text-[var(--color-muted)]">
+        لا يوجد عملاء بعد. أضف عميلاً يدوياً أو اعتمد تسعيراً من صفحة «تسعير الذكاء الاصطناعي» مع اسم العميل.
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

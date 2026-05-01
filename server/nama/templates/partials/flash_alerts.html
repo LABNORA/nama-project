@@ -1,0 +1,14 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="mb-4 space-y-2" role="region" aria-label="إشعارات">
+      {% for cat, msg in messages %}
+        <div
+          role="alert"
+          class="rounded-2xl border p-3 text-sm font-bold leading-relaxed {% if cat == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-950{% elif cat == 'danger' %}border-red-200 bg-red-50 text-red-950{% elif cat == 'warning' %}border-amber-200 bg-amber-50 text-amber-950{% else %}border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-navy)]{% endif %}"
+        >
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

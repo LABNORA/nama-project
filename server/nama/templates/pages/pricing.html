@@ -1,0 +1,107 @@
+{% extends "partials/app_shell.html" %}
+{% block content %}
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 nama-stagger">
+    <div class="lg:col-span-2 nama-card nama-card-glass p-6">
+      <div>
+        <div class="text-2xl font-extrabold">التسعير الذكي</div>
+        <div class="text-sm text-[var(--color-muted)]">
+          تسعير مدعوم بمرجع حسابي ثابت + طبقة ذكاء (OpenAI عند توفر المفتاح، أو تبرير Mock منطقي بالعربية).
+        </div>
+      </div>
+
+      <form method="post" action="{{ url_for('pricing.calculate') }}" class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {{ form.csrf_token }}
+        <div>
+          <label class="mb-1 block text-sm font-bold">نوع الخدمة</label>
+          {{ form.service_type(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--color-emerald)]") }}
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-bold">عدد الساعات المتوقعة</label>
+          {{ form.hours(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--color-emerald)]") }}
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-bold">مستوى التعقيد</label>
+          {{ form.complexity_level(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--color-emerald)]") }}
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-bold">مستوى الخبرة</label>
+          {{ form.experience_level(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--color-emerald)]") }}
+        </div>
+
+        <div class="md:col-span-2 rounded-2xl border border-dashed border-[var(--color-border)] bg-white/60 p-4">
+          <div class="text-xs font-extrabold text-[var(--color-navy)]">عند اعتماد السعر — بيانات العميل (اختياري)</div>
+          <p class="mt-1 text-[11px] text-[var(--color-muted)]">
+            إن أدخلت الاسم يُنشأ ملف في «العملاء» ويُربَط الدخل به، مع رقم واتساب ومدة التنفيذ إن وُجدت.
+          </p>
+          <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-bold">اسم العميل</label>
+              {{ form.customer_full_name(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2") }}
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold">جوال واتساب</label>
+              {{ form.customer_phone(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2", placeholder="077xxxxxxx أو 9677xxxxxxx") }}
+            </div>
+            <div class="md:col-span-2">
+              <label class="mb-1 block text-xs font-bold">مدة إنجاز متوقعة</label>
+              {{ form.service_duration_note(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2", placeholder="مثال: أسبوعان، أو تاريخ تسليم") }}
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+          <label class="inline-flex items-center gap-2 text-sm">
+            {{ form.accept_price(class_="rounded border-[var(--color-border)]") }}
+            <span class="font-bold">اعتماد السعر وحفظه</span>
+          </label>
+          <button type="submit" class="nama-btn nama-gradient text-white">احسب السعر</button>
+        </div>
+        <p class="md:col-span-2 text-[11px] leading-relaxed text-[var(--color-muted)]">
+          عند تفعيل «اعتماد السعر» والضغط على «احسب السعر» يُنشأ <strong>مشروع</strong> ويُسجَّل المبلغ كـ <strong>دخل</strong> في حسابك (لوحة القيادة، التحصيل، والرسم البياني).
+        </p>
+      </form>
+    </div>
+
+    <div class="nama-card nama-card-glass p-6">
+      <div class="text-sm font-extrabold">السعر المقترح للمشروع</div>
+      {% if result %}
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          {% if result.pricing_engine == 'openai' %}
+            <span class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-900">OpenAI</span>
+          {% elif result.pricing_engine == 'fallback' %}
+            <span class="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-extrabold text-amber-900">احتياطي (بدون API)</span>
+          {% else %}
+            <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-800">Mock منطقي</span>
+          {% endif %}
+          <span class="text-[11px] text-[var(--color-muted)]">مرجع داخلي: {{ result.baseline_reference_sar | nama_money(display_currency) }}</span>
+        </div>
+        <div class="mt-4 nama-gradient rounded-2xl p-5 text-white">
+          <div class="text-xs opacity-90">السعر المقترح</div>
+          <div class="mt-2 text-3xl font-extrabold">{{ result.suggested_price | nama_money(display_currency) }}</div>
+          <div class="mt-2 text-xs opacity-90">صافي الربح المتوقع (بعد ~15% تشغيل)</div>
+          <div class="mt-1 text-lg font-bold">{{ result.expected_net_profit | nama_money(display_currency) }}</div>
+          <div class="mt-2 text-xs opacity-90">الهامش الربحي</div>
+          <div class="mt-1 text-lg font-bold">{{ result.profit_margin_percent }}%</div>
+        </div>
+        {% if result.rationale_ar %}
+          <div class="mt-4 rounded-2xl border border-[var(--color-border)] bg-white/90 p-4 shadow-sm">
+            <div class="text-xs font-extrabold text-[var(--color-navy)]">تبرير منطقي (عربي)</div>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--color-navy)]">{{ result.rationale_ar }}</p>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="mt-4 rounded-2xl border border-[var(--color-border)] p-5 text-sm text-[var(--color-muted)]">
+          أدخل بيانات الخدمة ثم اضغط "احسب السعر".
+        </div>
+      {% endif %}
+
+      <div class="mt-5 rounded-2xl border border-[var(--color-border)] p-4">
+        <div class="text-sm font-extrabold">لماذا هذا السعر؟</div>
+        <div class="mt-2 text-xs text-[var(--color-muted)]">
+          يبدأ من مرجع حسابي حتمي (معدل ساعة × الساعات × التعقيد × الخبرة)، ثم يُغنّى بتبرير عربي عبر OpenAI إن وُجد المفتاح، مع حدود ±15% حول المرجع لمنع القفزات العشوائية. التخزين بالريال؛ عرض USD تحويل تقريبي (1 USD = {{ sar_per_usd }} ر.س).
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

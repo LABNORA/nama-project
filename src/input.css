@@ -1,0 +1,425 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
+@source "../server/nama/templates/**/*.html";
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+
+body {
+  
+}
+
+@theme {
+ 
+  --color-primaryHeading: #173630;
+
+
+  --color-background: #ffffff;
+  --color-card: #DEEDEB;
+
+  /* NAMA Brand */
+  --color-navy: #002147;
+  --color-emerald: #008080;
+  --color-surface: #F7F9FC;
+  --color-border: #E6EAF2;
+  --color-muted: #6B7280;
+  --color-success: #16A34A;
+  --color-warning: #F59E0B;
+  --color-danger: #DC2626;
+
+  /* Logo-inspired accents (NAMA) */
+  --nama-teal: #0C6E66;
+  --nama-teal-2: #0B7E86;
+  --nama-cyan: #1AA6C9;
+  --nama-deep: #0A3F4C;
+  --nama-ink: #041E2A;
+  --nama-glow: rgba(26, 166, 201, 0.28);
+  --nama-glow-2: rgba(12, 110, 102, 0.22);
+
+  
+  --color-button: #44EDD1;
+  --color-button-hover: #21EAC8;
+  --color-button-title: #2D534D;
+
+  
+  --color-icon: #44EDD1;
+  --color-input: #F4FAF9;
+
+   /* Font Family */
+  --font-primary: 'Tajawal';
+  --font-secondary: 'Almarai';
+
+  /* Font Sizes */
+  --text-primary: 30px;
+  --text-secondary: 12px;
+ 
+}
+
+@layer base {
+  html {
+    font-family: var(--font-primary), ui-sans-serif, system-ui;
+    width: 100%;
+  }
+  body {
+    background: var(--color-surface);
+    overflow-x: hidden;
+    width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    color-scheme: light;
+  }
+
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  pre,
+  code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@layer components {
+  .nama-gradient {
+    background-image: linear-gradient(135deg, var(--nama-deep), var(--nama-teal-2), var(--nama-cyan));
+    background-size: 160% 160%;
+    animation: namaGradientShift 10s ease infinite;
+  }
+  .nama-gradient-soft {
+    background-image: radial-gradient(1200px 420px at 80% -10%, color-mix(in srgb, var(--nama-cyan) 26%, transparent), transparent 60%),
+      radial-gradient(900px 380px at 10% 10%, color-mix(in srgb, var(--nama-teal) 18%, transparent), transparent 55%),
+      linear-gradient(180deg, #ffffff, var(--color-surface));
+  }
+  .nama-ambient {
+    position: relative;
+    isolation: isolate;
+  }
+  .nama-ambient::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(700px 360px at 85% 15%, var(--nama-glow), transparent 60%),
+      radial-gradient(680px 420px at 15% 25%, var(--nama-glow-2), transparent 62%),
+      radial-gradient(840px 520px at 70% 85%, color-mix(in srgb, var(--nama-teal-2) 16%, transparent), transparent 66%);
+    filter: blur(6px);
+    opacity: 0.75;
+  }
+
+  .nama-blob {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 999px;
+    filter: blur(24px);
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    mix-blend-mode: multiply;
+  }
+  .nama-blob--1 {
+    width: 420px;
+    height: 420px;
+    right: -140px;
+    top: 120px;
+    background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--nama-cyan) 40%, white), transparent 60%);
+    animation: namaFloat1 18s ease-in-out infinite;
+  }
+  .nama-blob--2 {
+    width: 520px;
+    height: 520px;
+    left: -220px;
+    top: 260px;
+    background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--nama-teal) 38%, white), transparent 62%);
+    animation: namaFloat2 22s ease-in-out infinite;
+  }
+  .nama-blob--3 {
+    width: 520px;
+    height: 520px;
+    right: 10%;
+    bottom: -260px;
+    background: radial-gradient(circle at 45% 45%, color-mix(in srgb, var(--nama-teal-2) 26%, white), transparent 64%);
+    animation: namaFloat3 26s ease-in-out infinite;
+  }
+  .nama-card {
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(0, 33, 71, 0.06);
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .nama-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 34px rgba(0, 33, 71, 0.08);
+    border-color: color-mix(in srgb, var(--nama-teal-2) 18%, var(--color-border));
+  }
+  .nama-card-glass {
+    background: color-mix(in srgb, white 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+    border-radius: 18px;
+    box-shadow: 0 18px 46px rgba(0, 33, 71, 0.08);
+    backdrop-filter: blur(10px);
+  }
+  .nama-btn {
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-weight: 700;
+    transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  .nama-btn:hover {
+    box-shadow: 0 14px 30px rgba(0, 33, 71, 0.10);
+  }
+  .nama-btn:active {
+    transform: translateY(1px);
+  }
+
+  .nama-input {
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background: white;
+    padding: 12px 14px;
+    outline: none;
+    transition: box-shadow 150ms ease, border-color 150ms ease;
+  }
+  .nama-input:focus {
+    border-color: color-mix(in srgb, var(--color-emerald) 55%, var(--color-border));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-emerald) 22%, transparent);
+  }
+
+  .nama-icon-btn {
+    border-radius: 14px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    background: white;
+    color: var(--color-navy);
+    transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  }
+  .nama-icon-btn:hover {
+    background: var(--color-surface);
+    box-shadow: 0 12px 26px rgba(0, 33, 71, 0.08);
+  }
+  .nama-icon-btn:active {
+    transform: translateY(1px);
+  }
+
+  .nama-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    color: var(--color-navy);
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+  .nama-sidebar-link:hover {
+    background: var(--color-surface);
+  }
+  .nama-sidebar-link.is-active {
+    background: radial-gradient(900px 60px at 80% 50%, color-mix(in srgb, var(--nama-cyan) 18%, transparent), transparent 60%),
+      color-mix(in srgb, var(--color-navy) 8%, white);
+    border-color: color-mix(in srgb, var(--nama-cyan) 24%, var(--color-border));
+  }
+
+  .nama-sidebar-ico {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  .nama-fade-up {
+    animation: namaFadeUp 420ms ease-out both;
+  }
+  .nama-stagger > * {
+    animation: namaFadeUp 520ms ease-out both;
+  }
+  .nama-stagger > *:nth-child(1) {
+    animation-delay: 40ms;
+  }
+  .nama-stagger > *:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .nama-stagger > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .nama-stagger > *:nth-child(4) {
+    animation-delay: 190ms;
+  }
+  .nama-stagger > *:nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .nama-stagger > *:nth-child(6) {
+    animation-delay: 290ms;
+  }
+
+  /* Dark dashboard (EduLearn-like) */
+  .nama-dashboard {
+    border-radius: 22px;
+    background: radial-gradient(1200px 520px at 80% 0%, color-mix(in srgb, var(--nama-cyan) 18%, transparent), transparent 62%),
+      radial-gradient(900px 520px at 0% 10%, color-mix(in srgb, var(--nama-teal) 14%, transparent), transparent 60%),
+      linear-gradient(180deg, #0b1220, #070b14);
+    border: 1px solid color-mix(in srgb, white 10%, transparent);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.22);
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .nama-dashboard-muted {
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .nama-dashboard-card {
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(10px);
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .nama-dashboard-card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.22);
+  }
+  .nama-dashboard-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .nama-dashboard-btn {
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 800;
+    color: white;
+    background-image: linear-gradient(135deg, var(--nama-teal-2), var(--nama-cyan));
+    background-size: 140% 140%;
+    animation: namaGradientShift 10s ease infinite;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22);
+    transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+  }
+  .nama-dashboard-btn:hover {
+    filter: saturate(1.05);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.26);
+  }
+  .nama-dashboard-btn:active {
+    transform: translateY(1px);
+  }
+  .nama-dashboard-line {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02));
+  }
+  .nama-mini-chart {
+    height: 170px;
+    border-radius: 16px;
+    background: radial-gradient(900px 240px at 70% 40%, rgba(26, 166, 201, 0.22), transparent 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    overflow: hidden;
+    position: relative;
+  }
+  .nama-mini-chart::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 42px
+    );
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .nama-mini-chart svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.95;
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    .nama-gradient,
+    .nama-blob--1,
+    .nama-blob--2,
+    .nama-blob--3,
+    .nama-fade-up,
+    .nama-stagger > * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes namaGradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+@keyframes namaFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes namaFloat1 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 18px, 0) scale(1.06);
+  }
+}
+@keyframes namaFloat2 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -16px, 0) scale(1.04);
+  }
+}
+@keyframes namaFloat3 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -24px, 0) scale(1.08);
+  }
+}

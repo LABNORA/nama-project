@@ -1,0 +1,43 @@
+{% extends "partials/app_shell.html" %}
+{% block content %}
+  <div class="mx-auto max-w-2xl nama-card nama-card-glass p-6">
+    <div class="text-xl font-extrabold">{{ title }}</div>
+    <form method="post" class="mt-6 space-y-4">
+      {{ form.csrf_token }}
+      <div>
+        <label class="mb-1 block text-xs font-bold">{{ form.full_name.label.text }}</label>
+        {{ form.full_name(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2") }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-bold">{{ form.phone.label.text }}</label>
+        {{ form.phone(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2", placeholder="يمني: 077xxxxxxx أو 9677xxxxxxx — سعودي: 05xxxxxxxx") }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-bold">{{ form.service_type.label.text }}</label>
+        {{ form.service_type(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2") }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-bold">{{ form.duration_note.label.text }}</label>
+        {{ form.duration_note(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2") }}
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs font-bold">{{ form.ai_quoted_sar.label.text }}</label>
+          {{ form.ai_quoted_sar(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2") }}
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold">{{ form.amount_paid_sar.label.text }}</label>
+          {{ form.amount_paid_sar(class_="w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2") }}
+        </div>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-bold">{{ form.notes.label.text }}</label>
+        {{ form.notes(class_="w-full min-h-[100px] rounded-xl border border-[var(--color-border)] bg-white px-3 py-2") }}
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <button type="submit" class="nama-btn nama-gradient text-white">حفظ</button>
+        <a href="{{ url_for('customers.list_customers') }}" class="nama-btn border border-[var(--color-border)] bg-white text-[var(--color-navy)]">رجوع</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

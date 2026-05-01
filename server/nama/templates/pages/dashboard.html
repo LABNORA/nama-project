@@ -1,0 +1,328 @@
+{% extends "partials/app_shell.html" %}
+{% block content %}
+  <section class="nama-dashboard overflow-hidden p-4 md:p-6">
+    <div class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      {# LEFT COLUMN (main) #}
+      <div class="xl:col-span-9">
+        <div class="nama-dashboard-card overflow-hidden">
+          <div class="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:gap-6">
+            <div>
+              <div class="text-xl font-extrabold md:text-2xl">لوحة القيادة</div>
+              <div class="mt-1 text-sm nama-dashboard-muted">نظرة سريعة على الدخل، المصروفات، والتحصيل.</div>
+              <div class="mt-4 flex flex-wrap items-center gap-2">
+                <span class="nama-dashboard-pill">
+                  <span class="h-2 w-2 rounded-full bg-[var(--nama-cyan)]"></span>
+                  {{ dashboard_month_label }}
+                </span>
+                <span class="nama-dashboard-pill">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12h18"></path>
+                    <path d="M12 3v18"></path>
+                  </svg>
+                  بيانات حقيقية + تسعير AI
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <a href="{{ url_for('pricing.page') }}" class="nama-dashboard-btn text-center">تسعير جديد</a>
+                <a href="{{ url_for('customers.list_customers') }}" class="nama-btn border border-white/15 bg-white/10 text-white hover:bg-white/15 text-center">العملاء</a>
+                <a href="{{ url_for('collections.page') }}" class="nama-btn border border-white/15 bg-white/10 text-white hover:bg-white/15 text-center">الفواتير والتحصيل</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5">
+            <div class="nama-mini-chart relative min-h-[220px]">
+              <div class="absolute right-4 top-4 z-10">
+                <span class="nama-dashboard-pill">دخل ومصروفات — آخر 6 أشهر</span>
+              </div>
+              <div class="h-[220px] w-full pt-10">
+                <canvas id="namaDashboardChart" aria-label="رسم بياني للدخل والمصروفات"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 nama-stagger">
+          <div class="nama-dashboard-card p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs nama-dashboard-muted">إجمالي الدخل</div>
+                <div class="mt-2 text-2xl font-extrabold">{{ totals["income"] | nama_money }}</div>
+                <div class="mt-1 text-xs nama-dashboard-muted">الشهر الحالي</div>
+              </div>
+              <span class="rounded-2xl bg-white/10 p-3 text-[var(--nama-cyan)]">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v20"></path>
+                  <path d="M19 7H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H5"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="nama-dashboard-card p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs nama-dashboard-muted">إجمالي المصروفات</div>
+                <div class="mt-2 text-2xl font-extrabold">{{ totals["expense"] | nama_money }}</div>
+                <div class="mt-1 text-xs nama-dashboard-muted">الشهر الحالي</div>
+              </div>
+              <span class="rounded-2xl bg-white/10 p-3 text-amber-200">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 9v4"></path>
+                  <path d="M12 17h.01"></path>
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="nama-dashboard-card p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs nama-dashboard-muted">الربح الإجمالي</div>
+                <div class="mt-2 text-2xl font-extrabold">{{ gross_profit | nama_money }}</div>
+                <div class="mt-1 text-xs nama-dashboard-muted">دخل - مصروفات</div>
+              </div>
+              <span class="rounded-2xl bg-white/10 p-3 text-emerald-200">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 17l6-6 4 4 8-8"></path>
+                  <path d="M14 7h7v7"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="nama-dashboard-card p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs nama-dashboard-muted">صافي بعد الزكاة/التطهير</div>
+                <div class="mt-2 text-2xl font-extrabold">{{ net_after | nama_money }}</div>
+                <div class="mt-1 text-xs nama-dashboard-muted">تقدير تلقائي</div>
+              </div>
+              <span class="rounded-2xl bg-white/10 p-3 text-[var(--nama-teal-2)]">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7l3-7z"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 nama-dashboard-card relative overflow-hidden border border-amber-400/25 bg-gradient-to-l from-amber-500/10 via-white/5 to-transparent p-6 shadow-[0_0_0_1px_rgba(251,191,36,0.12)]">
+          <div class="pointer-events-none absolute -left-16 -top-16 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl"></div>
+          <div class="relative flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+            <div class="flex flex-1 flex-col gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="nama-dashboard-pill border border-amber-300/30 bg-amber-400/15 text-amber-100">2.5%</span>
+                <span class="nama-dashboard-pill border border-white/10 bg-white/5">محرك الزكاة الذكي</span>
+              </div>
+              <div>
+                <div class="text-xl font-extrabold text-white">الزكاة التقديرية</div>
+                <p class="mt-1 max-w-xl text-sm nama-dashboard-muted">
+                  يُحسب الوعاء للشهر الحالي بعد خصم المصاريف التشغيلية ومصروفات تُلمّح للديون في <strong>وصف</strong> المصروف (مثل: دين، قرض…).
+                </p>
+              </div>
+              <div class="grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 sm:grid-cols-3">
+                <div>
+                  <div class="text-[11px] nama-dashboard-muted">مصاريف تشغيلية</div>
+                  <div class="mt-1 text-sm font-extrabold text-white">{{ zakat_estimate.operating_expenses_sar | nama_money }}</div>
+                </div>
+                <div>
+                  <div class="text-[11px] nama-dashboard-muted">ديون مسجّلة (تقدير)</div>
+                  <div class="mt-1 text-sm font-extrabold text-amber-100/90">{{ zakat_estimate.registered_debt_expenses_sar | nama_money }}</div>
+                </div>
+                <div>
+                  <div class="text-[11px] nama-dashboard-muted">صافي الوعاء التقديري</div>
+                  <div class="mt-1 text-sm font-extrabold text-emerald-100/90">{{ zakat_estimate.zakat_base_sar | nama_money }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex shrink-0 flex-col items-stretch rounded-2xl border border-white/10 bg-black/20 p-5 text-center md:min-w-[200px] md:text-right">
+              <div class="text-xs font-bold uppercase tracking-wide text-amber-100/80">المستحق التقديري</div>
+              <div class="mt-2 text-3xl font-extrabold leading-tight text-amber-50">{{ zakat_estimate.zakat_amount_sar | nama_money }}</div>
+              <div class="mt-2 text-[11px] nama-dashboard-muted">النسبة المعتمدة في التقدير: 2.5%</div>
+            </div>
+          </div>
+          <div class="relative mt-5 rounded-2xl border border-amber-300/20 bg-amber-950/20 p-4 text-sm leading-relaxed text-amber-50/90">
+            <span class="font-extrabold text-amber-100">ملاحظة شرعية وتنظيمية:</span>
+            هذه قيمة تقديرية، والزكاة الفعلية تُحسب بعد مرور الحول وبلوغ النصاب.
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12 nama-stagger">
+          <div class="lg:col-span-5 nama-dashboard-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-extrabold">أكثر العملاء دخلاً</div>
+              <div class="text-xs nama-dashboard-muted">{{ dashboard_month_label }}</div>
+            </div>
+            <div class="mt-4 space-y-3">
+              {% if top_counterparty_rows %}
+                {% for name, amt in top_counterparty_rows %}
+                  <div class="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="h-9 w-9 shrink-0 rounded-2xl bg-[var(--nama-cyan)]/20"></div>
+                      <div class="min-w-0">
+                        <div class="truncate text-sm font-bold">{{ name }}</div>
+                        <div class="text-xs nama-dashboard-muted">دخل مسجّل</div>
+                      </div>
+                    </div>
+                    <div class="shrink-0 text-sm font-extrabold text-[var(--nama-cyan)]">{{ amt | nama_money(display_currency) }}</div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm nama-dashboard-muted">
+                  لا يوجد دخل للشهر الحالي — ابدأ من <a href="{{ url_for('pricing.page') }}" class="font-bold text-[var(--nama-cyan)] underline">تسعير الذكاء الاصطناعي</a> أو أضف عملية في التحصيل.
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 nama-dashboard-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-extrabold">تحليل سريع</div>
+              <div class="text-xs nama-dashboard-muted">لماذا هذا السعر؟</div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-xs nama-dashboard-muted">التطهير المالي</div>
+                <div class="mt-2 text-lg font-extrabold">{{ purification | nama_money }}</div>
+                <div class="mt-2 nama-dashboard-line"></div>
+                <div class="mt-3 text-xs nama-dashboard-muted">يُخصم لضمان الامتثال.</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-xs nama-dashboard-muted">الزكاة (نفس التقدير)</div>
+                <div class="mt-2 text-lg font-extrabold">{{ zakat | nama_money }}</div>
+                <div class="mt-2 nama-dashboard-line"></div>
+                <div class="mt-3 text-xs nama-dashboard-muted">2.5% على الوعاء التقديري للشهر الحالي (مصاريف وديون مذكورة في الوصف).</div>
+              </div>
+              <div class="md:col-span-2 rounded-2xl bg-white/5 p-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="text-sm font-extrabold">إجراءات سريعة</div>
+                  <span class="nama-dashboard-pill">توصية الذكاء المالي</span>
+                </div>
+                <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <a href="{{ url_for('pricing.page') }}" class="nama-dashboard-btn text-center">احسب سعر مشروع</a>
+                  <a href="{{ url_for('collections.page') }}" class="nama-btn border border-white/15 bg-white/10 text-white hover:bg-white/15 text-center">أضف فاتورة للتحصيل</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# RIGHT COLUMN (sidebar widgets) #}
+      <div class="xl:col-span-3">
+        <div class="grid grid-cols-1 gap-4 nama-stagger">
+          <div class="nama-dashboard-card p-5">
+            <div class="text-sm font-extrabold">ملخص سريع</div>
+            <div class="mt-3 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="text-xs nama-dashboard-muted">إجمالي المستحقات</div>
+                <div class="text-sm font-extrabold text-white">{{ totals["income"] | nama_money }}</div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="text-xs nama-dashboard-muted">المصروفات</div>
+                <div class="text-sm font-extrabold text-white">{{ totals["expense"] | nama_money }}</div>
+              </div>
+              <div class="nama-dashboard-line"></div>
+              <div class="flex items-center justify-between">
+                <div class="text-xs nama-dashboard-muted">الهامش</div>
+                <div class="text-sm font-extrabold text-[var(--nama-cyan)]">{{ gross_profit | nama_money }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nama-dashboard-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-extrabold">تنبيهات</div>
+              <div class="text-xs nama-dashboard-muted">اليوم</div>
+            </div>
+            <div class="mt-4 space-y-3">
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-xs nama-dashboard-muted">فواتير متأخرة</div>
+                <div class="mt-1 text-2xl font-extrabold text-red-200">{{ overdue_count }}</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 p-4">
+                <div class="text-xs nama-dashboard-muted">مدفوعات اليوم</div>
+                <div class="mt-1 text-2xl font-extrabold text-[var(--nama-cyan)]">{{ today_payments_sar | nama_money(display_currency) }}</div>
+                <div class="mt-1 text-[10px] nama-dashboard-muted">مجموع الدخل المسجّل بتاريخ اليوم (بالريال في النظام).</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nama-dashboard-card p-5">
+            <div class="text-sm font-extrabold">مشاريع حسب الدخل (الشهر)</div>
+            <div class="mt-4 space-y-4">
+              {% if top_projects_chart %}
+                {% for p in top_projects_chart %}
+                  <div>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="truncate font-bold text-white">{{ p.name }}</span>
+                      <span class="shrink-0 nama-dashboard-muted">{{ p.amount | nama_money(display_currency) }}</span>
+                    </div>
+                    <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                      <div class="h-full rounded-full bg-[var(--nama-cyan)] transition-all" style="width: {{ p.pct | round(1) }}%"></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="text-xs nama-dashboard-muted">لا مشاريع بدخل هذا الشهر. اعتمِد سعراً من صفحة التسعير الذكي لإنشاء مشروع ودخل.</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var canvas = document.getElementById("namaDashboardChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      var labels = {{ chart_labels | tojson }};
+      var income = {{ chart_income | tojson }};
+      var expense = {{ chart_expense | tojson }};
+      new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "دخل (ر.س)",
+              data: income,
+              borderColor: "rgba(26,166,201,0.95)",
+              backgroundColor: "rgba(26,166,201,0.14)",
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3,
+            },
+            {
+              label: "مصروفات (ر.س)",
+              data: expense,
+              borderColor: "rgba(251,191,36,0.95)",
+              backgroundColor: "rgba(251,191,36,0.1)",
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, rtl: true, position: "bottom" },
+            tooltip: { rtl: true },
+          },
+          scales: {
+            y: { beginAtZero: true },
+          },
+        },
+      });
+    });
+  </script>
+{% endblock %}
+

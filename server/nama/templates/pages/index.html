@@ -1,0 +1,34 @@
+{% extends "partials/layout.html" %}
+{% block body %}
+  <div class="mx-auto flex min-h-screen max-w-6xl items-center justify-center p-4">
+    <div class="nama-card w-full overflow-hidden">
+      <div class="nama-gradient p-8 text-white">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div class="text-3xl font-extrabold">نماء</div>
+            <div class="mt-1 text-sm opacity-90">لوحة مالية ذكية للتسعير والتحصيل والمشاريع.</div>
+          </div>
+          <img src="{{ url_for('static', filename='images/logo/LOGO.jpeg') }}" class="h-16 w-16 rounded-3xl border border-white/30 bg-white/10 p-1" alt="NAMA" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-4 p-6 md:grid-cols-3">
+        <div class="nama-card p-5">
+          <div class="text-sm font-bold">تسعير ذكي</div>
+          <div class="mt-2 text-xs text-[var(--color-muted)]">احسب السعر المقترح وقيّم الهامش.</div>
+        </div>
+        <div class="nama-card p-5">
+          <div class="text-sm font-bold">تحصيل وتنبيهات</div>
+          <div class="mt-2 text-xs text-[var(--color-muted)]">تمييز الفواتير المتأخرة بالألوان.</div>
+        </div>
+        <div class="nama-card p-5">
+          <div class="text-sm font-bold">عزل البيانات</div>
+          <div class="mt-2 text-xs text-[var(--color-muted)]">كل بيانات مرتبطة بـ user_id لمنع التداخل.</div>
+        </div>
+      </div>
+      <div class="p-6 pt-0">
+        <a href="{{ url_for('auth.login') }}" class="inline-flex nama-btn nama-gradient text-white">ابدأ الآن</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
